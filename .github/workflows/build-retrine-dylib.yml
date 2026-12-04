@@ -1,0 +1,69 @@
+name: Build Retrine zh-Hans dylib
+
+on:
+  push:
+    branches: [retrine/zh-hans]
+    paths: ['.github/workflows/build-retrine-dylib.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'bluedvst/spoti.pw'
+    runs-on: ${{ (endsWith(github.run_attempt, '0') || endsWith(github.run_attempt, '2') || endsWith(github.run_attempt, '4')) && 'macos-26-intel' || 'macos-latest' }}
+    timeout-minutes: 30
+    env:
+      THEOS: ${{ github.workspace }}/theos
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-theos
+      - name: Validate the SDK and localization
+        run: |
+          sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
+          test "$(printf '%s\n%s\n' 26.5 "$sdk" | sort -V | head -1)" = 26.5
+          xcodebuild -version
+          python3 -B scripts/check-strings.py
+      - name: Restore the generated Spotify 9.2.0 flag table
+        env:
+          RETRINE_FLAGS: ${{ secrets.RETRINE_920_FLAGS_BC1B7CC }}
+        run: |
+          python3 - <<'PY'
+          import base64, gzip, hashlib, os
+          from pathlib import Path
+
+          data = gzip.decompress(base64.b64decode(os.environ['RETRINE_FLAGS'].strip(), validate=True))
+          expected = '700c7d2b471ca466d4d2292aca90da8130ef61015197ee2c349ee4735cf47505'
+          assert hashlib.sha256(data).hexdigest() == expected
+          Path('tweak/Sources/Shared/Flags/SGFlagList.m').write_bytes(data)
+          PY
+      - name: Build and stage the iOS tweak
+        run: gmake -C tweak -j "$(sysctl -n hw.logicalcpu)" stage WIREGUARD=0
+      - name: Verify and collect the dylib and resources
+        run: |
+          stage=tweak/.theos/_
+          dylib="$(find "$stage" -name spotifyglass.dylib -type f -print -quit)"
+          bundle="$(find "$stage" -name Retrine.bundle -type d -print -quit)"
+          test -n "$dylib"
+          test -n "$bundle"
+          test "$(xcrun lipo -archs "$dylib")" = arm64
+          otool -hv "$dylib" | grep DYLIB
+          xcrun vtool -show-build "$dylib" | grep -E 'platform[[:space:]]+IOS$'
+          plutil -lint "$bundle/zh-Hans.lproj/Localizable.strings"
+          mkdir -p artifact
+          cp "$dylib" "${dylib%.dylib}.plist" LICENSE artifact/
+          cp -R "$bundle" artifact/
+          {
+            printf '%s\n' "Commit: $GITHUB_SHA" "Flag table: Spotify iOS 9.2.0" "WireGuard: off"
+            xcodebuild -version
+            xcrun vtool -show-build "$dylib"
+            shasum -a 256 artifact/spotifyglass.dylib
+          } > artifact/build-info.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Retrine-zh-Hans-arm64
+          path: artifact/
+          if-no-files-found: error
+          retention-days: 14
