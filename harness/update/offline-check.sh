@@ -30,3 +30,12 @@ done
 "$APP/Contents/MacOS/Language" 1 "Cancel" ko
 "$APP/Contents/MacOS/Language" 2 "취소" en
 "$APP/Contents/MacOS/Language" absent "Cancel" en
+"$APP/Contents/MacOS/Language" 3 "取消" en
+"$APP/Contents/MacOS/Language" 1 "Cancel" zh-Hans
+"$APP/Contents/MacOS/Language" 2 "취소" zh-Hans
+for locale in zh-Hans zh-Hans-CN zh-CN zh-SG; do
+    "$APP/Contents/MacOS/Language" absent "取消" "$locale"
+done
+for locale in zh-Hant zh-Hant-TW zh-HK zh-TW; do
+    "$APP/Contents/MacOS/Language" absent "Cancel" "$locale"
+done

@@ -2910,14 +2910,14 @@ For `make build`, `make release` or `make install`, `NO_PLUGINS=1` (pipeline `--
 After injection and extension handling, `scripts/pipeline.sh` runs `scripts/patch-infoplist-ko.py` before signing to set the overlay's Korean motion prompt inside existing `ko*.lproj` directories only, preserving other entries and binary/text format; an app with no Korean localization is left unchanged with a warning, and the Connect/Cast prompt is added only when Spotify has no base or localized local-network wording. Live Activity requires both the Info.plist declaration and Retrine's bundled extension; without the extension, its switch is hidden and its runtime polling stays off even with a saved enabled preference.
 
 Mod Settings and every page, sheet and alert it opens read their words from `Retrine.bundle`
-(`tweak/layout/Library/Application Support/Retrine.bundle`): `en.lproj` and `ko.lproj`, each a `Localizable.strings`.
+(`tweak/layout/Library/Application Support/Retrine.bundle`): `en.lproj`, `ko.lproj` and `zh-Hans.lproj`, each a `Localizable.strings`.
 Theos puts the bundle in the .deb, so a jailbreak installs it under `/Library/Application Support` (or `/var/jb`), and
 cyan copies every `.bundle` of a .deb into the app, so the IPA has it beside Spotify's own.
 `Core/SGLocalize.h` has the one way in: `SGL(@"settings.player.title", @"Player")`, a key named for what the text means
-and the English it stands for. Mod › Language chooses System (default), English or 한국어, independently of Spotify's
+and the English it stands for. Mod › Language chooses System (default), English, 한국어 or 简体中文, independently of Spotify's
 own text, and applies after Spotify restarts. `spotifyglass.language` stores an integer: absent or 0 means System,
-1 means English, 2 means Korean; other values behave as System. The choice is read once per launch.
-System keeps Spotify's language (the iPhone's, or the one set for Spotify in Settings);
+1 means English, 2 means Korean, 3 means Simplified Chinese; other values behave as System. The choice is read once per launch.
+System keeps Spotify's language (the iPhone's, or the one set for Spotify in Settings), including Simplified Chinese;
 one without a table, a missing bundle or key, and a translation whose format specifiers read differently from the
 English all give the English, so System on an English iPhone sees exactly the text in the sources. `NSBundle` is left alone.
 Pixie's companion uses `SAPL(@"settings.pixie.<what>", @"English")` in `NativeDownloads/src/`.
@@ -2934,11 +2934,14 @@ run time: a file-scope `static NSString *const` cannot call it, so such texts ar
 To add a text: write it as `SGL(@"settings.<page>.<what>", @"English")` (lowercase, dot-separated, `common.*` for
 Cancel, OK, On, Off and the like), run `scripts/check-strings.py --sync` to write `en.lproj`, and add the key to
 `ko.lproj` with the same `%@`/`%ld`/`%lu` specifiers (`%2$@` may reorder them). `scripts/check-strings.py` without
-`--sync` fails on a key used for two texts, a table out of step with the sources, a missing or extra key, a specifier
-mismatch, a table or Info.plist `plutil` refuses, and an untranslated text passed to a row, section, alert or label
-on a settings page; a name that reads the same everywhere goes in `scripts/strings-allow.txt`. A harness that builds
+`--sync` fails on a key used for two texts, a table out of step with the sources, an extra key, a missing key in a
+complete translation, a specifier mismatch, a table or Info.plist `plutil` refuses, and an untranslated text passed
+to a row, section, alert or label on a settings page; a name that reads the same everywhere goes in
+`scripts/strings-allow.txt`. A harness that builds
 a page using `SGL` compiles `Core/SGLocalize.m` too; harness/mod-settings/ copies the bundle into its app, so
-`-AppleLanguages '(ko)'` on its launch line shows the Korean.
+`-AppleLanguages '(ko)'` or `-AppleLanguages '(zh-Hans)'` on its launch line selects the matching localization.
+The Simplified Chinese table may omit untranslated keys. Its translated keys still go through the same syntax,
+source-key and format checks.
 
 ## Adding a feature
 

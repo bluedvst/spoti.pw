@@ -15,6 +15,7 @@ int main(int argc, const char *argv[]) {
         [NSUserDefaults.standardUserDefaults setVolatileDomain:defaults forName:NSArgumentDomain];
         HARNESS_CHECK([SGL(@"common.cancel", @"Cancel") isEqualToString:expected]);
         HARNESS_CHECK([SGL(@"harness.missing", @"English fallback") isEqualToString:@"English fallback"]);
+        HARNESS_CHECK([SGL(@"common.cancel", @"Format fallback %@") isEqualToString:@"Format fallback %@"]);
         NSLog(@"[harness] language %@ PASS", choice);
     }
     return 0;

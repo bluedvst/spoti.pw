@@ -37,6 +37,11 @@ static NSString *matchLanguage(NSString *wanted, NSArray<NSString *> *available)
         NSString *withScript = [NSString stringWithFormat:@"%@-%@", code, script];
         if ([available containsObject:withScript]) return withScript;
     }
+    // Some localized Spotify builds use region identifiers without a Chinese script.
+    if ([code isEqualToString:@"zh"] && !script.length && [available containsObject:@"zh-Hans"]) {
+        NSString *region = parts[NSLocaleCountryCode];
+        if (!region.length || [@[@"CN", @"SG", @"MY"] containsObject:region]) return @"zh-Hans";
+    }
     if (code.length && [available containsObject:code]) return code;
     return @"en";
 }
@@ -97,7 +102,13 @@ static void load(void) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         NSInteger choice = [NSUserDefaults.standardUserDefaults integerForKey:SGKeyLanguage];
-        NSString *wanted = choice == 1 ? @"en" : choice == 2 ? @"ko" : appLanguage();
+        NSString *wanted;
+        switch (choice) {
+            case 1: wanted = @"en"; break;
+            case 2: wanted = @"ko"; break;
+            case 3: wanted = @"zh-Hans"; break;
+            default: wanted = appLanguage(); break;
+        }
         if ([wanted isEqualToString:@"en"]) return;
         NSBundle *bundle = resourceBundle();
         if (!bundle) return;

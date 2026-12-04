@@ -770,7 +770,6 @@
 "settings.font.library.title" = "Free fonts";
 "settings.font.more.header" = "More fonts";
 "settings.font.row.title" = "Font";
-"settings.font.style_count.format" = "%lu style%@";
 "settings.font.title" = "Font";
 "settings.font.yours.header" = "Your fonts";
 
@@ -1799,6 +1798,7 @@
 "settings.mod.language.english" = "English";
 "settings.mod.language.footer" = "Applies after you restart Spotify.";
 "settings.mod.language.korean" = "한국어";
+"settings.mod.language.simplified_chinese" = "简体中文";
 "settings.mod.language.system" = "System";
 "settings.mod.language.title" = "Language";
 "settings.mod.licenses.autoeq.subtitle" = "Headphone corrections · MIT License";
@@ -3123,6 +3123,8 @@
 "settings.spatial.preview.a11y.degrees" = "The voice is %ld degrees to your %@";
 "settings.spatial.preview.a11y.infront" = "The voice is in front of you";
 "settings.spatial.preview.a11y.label" = "Spatial voice preview: you in the middle of a field of dots, the voice a point in front of you";
+"settings.spatial.preview.a11y.left" = "left";
+"settings.spatial.preview.a11y.right" = "right";
 "settings.spatial.preview.live" = "Following your head. Turn it, and the voice keeps its place in the room while the rest of the song turns with you; stay turned, and it comes round in front again.";
 "settings.spatial.preview.nopermission" = "Motion & Fitness is off for Spotify, so the voice stays ahead. Settings > Privacy & Security > Motion & Fitness turns it on.";
 "settings.spatial.preview.off" = "Following your head. Turn Spatial voice on to hear the voice keep its place as you turn.";

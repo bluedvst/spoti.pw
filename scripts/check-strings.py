@@ -5,7 +5,7 @@
   scripts/check-strings.py --sync   also rewrite en.lproj from Retrine's SGL(...) and Pixie's SAPL(...) calls
 
 Checks: every SGL(@"key", @"English") key is well formed and stands for one English text; en.lproj holds exactly
-those keys and texts; every other .lproj has the same keys, and each translation reads the same format specifiers
+those keys and texts; complete translations have the same keys, and each translation reads the same format specifiers
 (kind and number, in argument order; %2$@ may reorder them); the bundle's Info.plist and tables lint; and the
 source files pass no new untranslated text to a row, section, alert, label or title list (scripts/strings-allow.txt
 lists the deliberate exceptions, such as brand names)."""
@@ -17,6 +17,7 @@ PIXIE_SOURCES = os.path.join(ROOT, 'NativeDownloads', 'src')
 BUNDLE = os.path.join(ROOT, 'tweak', 'layout', 'Library', 'Application Support', 'Retrine.bundle')
 ALLOW = os.path.join(ROOT, 'scripts', 'strings-allow.txt')
 KEY = re.compile(r'^[a-z0-9]+(\.[a-z0-9_]+)+$')
+PARTIAL_TRANSLATIONS = {'zh-Hans.lproj'}
 problems = []
 
 def problem(msg):
@@ -185,7 +186,7 @@ def scan_sources():
     for path in sorted(source_files()):
         text = open(path, encoding='utf-8').read()
         pixie = os.path.commonpath((path, PIXIE_SOURCES)) == PIXIE_SOURCES
-        rel = os.path.relpath(path, ROOT if pixie else SOURCES)
+        rel = os.path.relpath(path, ROOT if pixie else SOURCES).replace(os.sep, '/')
         settings = pixie or 'SGL(' in text or ROW_CALL.search(text)
         units = literals(text)
         for index, (s, e, raw) in enumerate(units):
@@ -237,7 +238,9 @@ def main():
     for lang in langs:
         path = os.path.join(BUNDLE, lang, 'Localizable.strings')
         table = read_strings(path)
-        for k in sorted(set(english) - set(table)): problem(f'{lang} lacks {k}: {english[k]!r}')
+        if not table: problem(f'{lang} has no translations')
+        if lang not in PARTIAL_TRANSLATIONS:
+            for k in sorted(set(english) - set(table)): problem(f'{lang} lacks {k}: {english[k]!r}')
         for k in sorted(set(table) - set(english)): problem(f'{lang} has {k}, which no SGL(...) uses')
         for k in sorted(set(table) & set(english)):
             read, wanted = specifiers(table[k]), specifiers(english[k])
